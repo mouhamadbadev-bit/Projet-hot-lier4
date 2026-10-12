@@ -22,3 +22,71 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+
+
+
+
+
+import React, { useState, type FormEvent } from 'react';
+
+// 1. Le Type
+interface FormData {
+  nom: string;
+  email: string;
+}
+
+export default function SimpleForm() {
+  // 2. Le State
+  const [form, setForm] = useState<FormData>({ nom: '', email: '' });
+  const [status, setStatus] = useState('');
+
+  // 3. La fonction qui écoute les frappes
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  // 4. La fonction de soumission
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    
+    try {
+      const res = await fetch('TON_URL_FORMSPREE', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form)
+      });
+
+      if (res.ok) {
+        setStatus('Envoyé avec succès !');
+        setForm({ nom: '', email: '' }); // Reset
+      } else {
+        setStatus('Erreur.');
+      }
+    } catch {
+      setStatus('Erreur réseau.');
+    }
+  };
+
+  // 5. Le rendu visuel (Design)
+  return (
+    <form onSubmit={handleSubmit}>
+      <input 
+        name="nom" 
+        value={form.nom} 
+        onChange={handleChange} 
+        placeholder="Nom" 
+      />
+      <input 
+        name="email" 
+        type="email" 
+        value={form.email} 
+        onChange={handleChange} 
+        placeholder="Email" 
+      />
+      <button type="submit">Envoyer</button>
+      {status && <p>{status}</p>}
+    </form>
+  );
+}

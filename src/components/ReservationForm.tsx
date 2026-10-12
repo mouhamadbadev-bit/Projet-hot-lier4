@@ -1,20 +1,69 @@
-import { useState, type FormEvent } from "react";
+import React, { useState, type FormEvent } from 'react';
 import { CheckCircle2 } from "lucide-react";
 
+interface ReservationData {
+  nom: string;
+  telephone: string;
+  email: string;
+  date: string;
+  heure: string;
+  personnes: string;
+}
+
 export default function ReservationForm() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("19:00");
-  const [guests, setGuests] = useState("2");
-  const [message, setMessage] = useState("");
+  const [formData, setFormData] = useState<ReservationData>({
+    nom: '',
+    telephone: '',
+    email: '',
+    date: '',
+    heure: '19:00',
+    personnes: '2',
+  });
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [message, setMessage] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setLoading(true);
+    setMessage("Envoi de la réservation en cours...");
 
-    setMessage(
-      `Merci ${name} ! Votre demande pour ${guests} personne(s), le ${date} à ${time}, est prête.`
-    );
+    try {
+      // ⚠️ Remplace 'VOTRE_ID_FORMSPREE' par ton vrai lien Formspree
+      const response = await fetch("https://formspree.io/f/xrpeaden", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        setMessage(
+          `Merci ${formData.nom} ! Votre demande pour ${formData.personnes} personne(s), le ${formData.date} à ${formData.heure}, a bien été envoyée au restaurant.`
+        );
+        // Réinitialisation du formulaire après succès
+        setFormData({
+          nom: '',
+          telephone: '',
+          email: '',
+          date: '',
+          heure: '19:00',
+          personnes: '2',
+        });
+      } else {
+        setMessage("Une erreur s'est produite lors de l'envoi. Veuillez réessayer.");
+      }
+    } catch {
+      setMessage("Erreur de connexion au serveur. Vérifiez votre réseau.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -23,7 +72,7 @@ export default function ReservationForm() {
         Votre expérience
       </p>
 
-      <h2 className="mt-3 font-serif text-2xl">
+      <h2 className="mt-3 font-serif text-2xl text-white">
         Réservations
       </h2>
 
@@ -31,18 +80,35 @@ export default function ReservationForm() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
-          <label htmlFor="name" className="mb-2 block text-xs text-white/70">
+          <label htmlFor="nom" className="mb-2 block text-xs text-white/70">
             Nom complet
           </label>
           <input
-            id="name"
-            name="name"
+            id="nom"
+            name="nom"
             autoComplete="name"
             required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
+            value={formData.nom}
+            onChange={handleChange}
             placeholder="Votre nom"
-            className="w-full border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none transition placeholder:text-white/40 focus:border-[#c8a65d]"
+            className="w-full border border-white/15 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[#c8a65d]"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="telephone" className="mb-2 block text-xs text-white/70">
+            Téléphone
+          </label>
+          <input
+            id="telephone"
+            name="telephone"
+            type="tel"
+            autoComplete="tel"
+            required
+            value={formData.telephone}
+            onChange={handleChange}
+            placeholder="Votre numéro de téléphone"
+            className="w-full border border-white/15 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[#c8a65d]"
           />
         </div>
 
@@ -56,10 +122,10 @@ export default function ReservationForm() {
             type="email"
             autoComplete="email"
             required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            value={formData.email}
+            onChange={handleChange}
             placeholder="vous@exemple.com"
-            className="w-full border border-white/15 bg-white/5 px-4 py-3 text-sm outline-none transition placeholder:text-white/40 focus:border-[#c8a65d]"
+            className="w-full border border-white/15 bg-white/5 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-[#c8a65d]"
           />
         </div>
 
@@ -74,21 +140,21 @@ export default function ReservationForm() {
               type="date"
               required
               min={new Date().toLocaleDateString("en-CA")}
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
+              value={formData.date}
+              onChange={handleChange}
               className="w-full min-w-0 border border-white/15 bg-[#103642] px-2 py-3 text-sm text-white outline-none focus:border-[#c8a65d]"
             />
           </div>
 
           <div>
-            <label htmlFor="time" className="mb-2 block text-xs text-white/70">
+            <label htmlFor="heure" className="mb-2 block text-xs text-white/70">
               Heure
             </label>
             <select
-              id="time"
-              name="time"
-              value={time}
-              onChange={(event) => setTime(event.target.value)}
+              id="heure"
+              name="heure"
+              value={formData.heure}
+              onChange={handleChange}
               className="w-full border border-white/15 bg-[#103642] px-2 py-3 text-sm text-white outline-none focus:border-[#c8a65d]"
             >
               <option value="12:00">12:00</option>
@@ -101,14 +167,14 @@ export default function ReservationForm() {
         </div>
 
         <div>
-          <label htmlFor="guests" className="mb-2 block text-xs text-white/70">
+          <label htmlFor="personnes" className="mb-2 block text-xs text-white/70">
             Nombre de personnes
           </label>
           <select
-            id="guests"
-            name="guests"
-            value={guests}
-            onChange={(event) => setGuests(event.target.value)}
+            id="personnes"
+            name="personnes"
+            value={formData.personnes}
+            onChange={handleChange}
             className="w-full border border-white/15 bg-[#103642] px-4 py-3 text-sm text-white outline-none focus:border-[#c8a65d]"
           >
             {[1, 2, 3, 4, 5, 6, 7, 8].map((count) => (
@@ -121,9 +187,10 @@ export default function ReservationForm() {
 
         <button
           type="submit"
-          className="w-full bg-[#c8a65d] px-5 py-4 text-xs font-semibold uppercase tracking-widest text-[#092c39] transition hover:bg-[#e1c47d]"
+          disabled={loading}
+          className="w-full bg-[#c8a65d] px-5 py-4 text-xs font-semibold uppercase tracking-widest text-[#092c39] transition hover:bg-[#e1c47d] disabled:opacity-50 cursor-pointer"
         >
-          Envoyer ma demande
+          {loading ? "Envoi en cours..." : "Envoyer ma demande"}
         </button>
 
         {message && (
@@ -137,8 +204,7 @@ export default function ReservationForm() {
         )}
 
         <p className="text-xs leading-5 text-white/45">
-          Ceci est une démonstration : aucune réservation réelle
-          n'est transmise au restaurant.
+          Réservation en ligne transmise directement au restaurant.
         </p>
       </form>
     </section>
